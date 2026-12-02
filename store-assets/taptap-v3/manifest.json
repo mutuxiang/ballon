@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "purpose": "Restore deleted cover and replace overly empty library wallpaper",
+  "tool": "built-in image_gen for wallpaper; local canvas export for exact dimensions",
+  "figmaGenerativeToolsUsed": false,
+  "source": "store-assets/figma-source/source-407-308.png",
+  "files": [
+    {
+      "file": "cover-vertical.png",
+      "width": 1200,
+      "height": 1800,
+      "bytes": 1131723,
+      "sha256": "015b23a340b971cb16c3f4c48036adf30c36fa0ee8aceb3704ea25ea6c2fbc8f"
+    },
+    {
+      "file": "cover.png",
+      "width": 920,
+      "height": 430,
+      "bytes": 275920,
+      "sha256": "c652eae89c95f033dba668d1d9172ede1c3aec37bef3d8bb729d9a604f223722"
+    },
+    {
+      "file": "library-hero-generated.png",
+      "width": 2206,
+      "height": 713,
+      "bytes": 1606528,
+      "sha256": "8dd5e7d2952f4940ea0df10221a1a992a5e100ff1948d5a8913f3179c9c7aaf4"
+    },
+    {
+      "file": "library-hero.png",
+      "width": 3840,
+      "height": 1240,
+      "bytes": 5130083,
+      "sha256": "abc566be7f90229d0a29ce0a7e92edd861ab8bece9c60360aafe20f0756ebb68"
+    }
+  ]
+}
