@@ -22,3 +22,7 @@
 ## 当前更新 v3
 
 横版封面、竖版封面和游戏库背景现使用 taptap-v3 对应文件。横封面补回误删字段；横竖封面仅保留游戏中英文字标，不含额外宣传语。背景重做为四位大幅人物横向组合，左侧约五分之一留给平台 UI，其他区域增加人物与流线；无文字。尺寸及摘要见 taptap-v3/manifest.json，内置 image_gen 提示词见 taptap-v3/wallpaper-prompt.txt。未使用 Figma 生图或积分模型。
+
+## 当前横版封面 v4
+
+横版封面改用 taptap-v4/cover.png：蓝底环形人物原画，1840×860。Figma 原生矢量重新组合，所有人物保留原始形态，统一等比缩放，不重画、不拉宽。来源及缩放检查见 taptap-v4/README.md、proportion-audit.json。已上传并回读确认。竖封面及背景仍用 v3。
