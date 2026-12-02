@@ -1,0 +1,5 @@
+Tool: built-in image_gen, not Figma generation.
+Reference: user's original green desktop companion poster.
+Pass 1: Remove all text and logos. Recreate only the three original waving inflatable office workers as a centered group; preserve faces, clothes and slender wavy proportions. Request sharp contours and flat colors, no text. Request #FFE138 backdrop.
+Pass 2: Remove the generated yellow backdrop to genuine transparent alpha; preserve characters, ground oval and motion accents. No text, no added objects. Composite over exact brand background using the local canvas layout script.
+Final layout: restore existing rounded transparent wordmark. Yellow only for banner; preserve blue horizontal cover, pink vertical cover and green square/library artwork. Increase banner characters to 2100×2100 on a 2560×1440 canvas; keep all faces visible and crop lower bodies at the bottom edge. No horizontal stretching.

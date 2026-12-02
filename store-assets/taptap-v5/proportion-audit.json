@@ -1,0 +1,78 @@
+[
+  {
+    "name": "logo",
+    "width": 2172,
+    "height": 724,
+    "transforms": []
+  },
+  {
+    "name": "banner",
+    "width": 2560,
+    "height": 1440,
+    "transforms": [
+      {
+        "scaleX": 0.5386740331491713,
+        "scaleY": 0.5386740331491713
+      },
+      {
+        "scaleX": 1.674641148325359,
+        "scaleY": 1.674641148325359
+      }
+    ]
+  },
+  {
+    "name": "cover",
+    "width": 1840,
+    "height": 860,
+    "transforms": []
+  },
+  {
+    "name": "cover-vertical",
+    "width": 1600,
+    "height": 2400,
+    "transforms": [
+      {
+        "scaleX": 0.6445672191528545,
+        "scaleY": 0.6445672191528545
+      },
+      {
+        "scaleX": 0.8729216152019003,
+        "scaleY": 0.8729216152019003
+      }
+    ]
+  },
+  {
+    "name": "square-promo",
+    "width": 1800,
+    "height": 1800,
+    "transforms": [
+      {
+        "scaleX": 0.6215469613259669,
+        "scaleY": 0.6215469613259669
+      },
+      {
+        "scaleX": 0.9968102073365231,
+        "scaleY": 0.9968102073365231
+      }
+    ]
+  },
+  {
+    "name": "library-hero",
+    "width": 3840,
+    "height": 1240,
+    "transforms": [
+      {
+        "scaleX": 0.5463182897862233,
+        "scaleY": 0.5463182897862233
+      },
+      {
+        "scaleX": 0.9409888357256778,
+        "scaleY": 0.9409888357256778
+      },
+      {
+        "scaleX": 0.5463182897862233,
+        "scaleY": 0.5463182897862233
+      }
+    ]
+  }
+]

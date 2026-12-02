@@ -1,0 +1,50 @@
+[
+  {
+    "file": "banner.png",
+    "width": 2560,
+    "height": 1440,
+    "bytes": 1964615,
+    "sha256": "6ad2ca0f7d72f3525b3541fcdb51980248bfb14ce649ef8b96d010aeed8cf1e9",
+    "background": "#FFE138"
+  },
+  {
+    "file": "cover.png",
+    "width": 1840,
+    "height": 860,
+    "bytes": 333011,
+    "sha256": "0b1dfc7b00cd21049c04a9b0a79b6129c3f7f05390f75def4a7fd27ec1eadf6c",
+    "background": null
+  },
+  {
+    "file": "cover-vertical.png",
+    "width": 1600,
+    "height": 2400,
+    "bytes": 844712,
+    "sha256": "acc6859f78e12939b5781bff939fe8d74dc778eb630ca6857bcad6be539dd8f1",
+    "background": "#FF717F"
+  },
+  {
+    "file": "square-promo.png",
+    "width": 1800,
+    "height": 1800,
+    "bytes": 1666784,
+    "sha256": "3c7e05ef0a0137bf851f108a54f5abc6bcf895cf08fcb6c860c536a600aabc91",
+    "background": "#BBF492"
+  },
+  {
+    "file": "library-hero.png",
+    "width": 3840,
+    "height": 1240,
+    "bytes": 1450762,
+    "sha256": "d36e59f2a462643c1cc9e87d272edaf00bb330b3592e84cdb98e89da5210ec7d",
+    "background": "#BBF492"
+  },
+  {
+    "file": "logo.png",
+    "width": 2172,
+    "height": 724,
+    "bytes": 966948,
+    "sha256": "e98019e890184fc3021b61a0829748a8a6da98569c352bcee50eb22029ed12c1",
+    "background": null
+  }
+]
