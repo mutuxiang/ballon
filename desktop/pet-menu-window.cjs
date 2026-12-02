@@ -1,6 +1,7 @@
 const path=require('node:path');
 function createPetMenuWindow({BrowserWindow,ipcMain,screen,parent,getState,onAction}){
   let current=null,point;
+  const pending=new WeakSet();
   const owns=event=>current&&!current.isDestroyed()&&event.sender===current.webContents;
   const close=()=>{if(current&&!current.isDestroyed())current.close();};
   ipcMain.handle('pet-menu:state',event=>{if(!owns(event))throw new Error('菜单已关闭');return getState();});
@@ -14,8 +15,10 @@ function createPetMenuWindow({BrowserWindow,ipcMain,screen,parent,getState,onAct
   ipcMain.handle('pet-menu:action',async(event,action,value)=>{
     if(!owns(event))throw new Error('菜单已关闭');
     const window=current;
-    await onAction(action,value);
-    if(!window.isDestroyed())window.close();return true;
+    pending.add(window);
+    let focusTarget;
+    try{focusTarget=await onAction(action,value);}finally{pending.delete(window);}
+    setTimeout(()=>{if(!window.isDestroyed())window.close();if(focusTarget&&!focusTarget.isDestroyed())focusTarget.focus();},50);return true;
   });
   return {close,open(){
     close();point=screen.getCursorScreenPoint();
@@ -23,7 +26,7 @@ function createPetMenuWindow({BrowserWindow,ipcMain,screen,parent,getState,onAct
     const window=new BrowserWindow({parent,width,height,x:Math.round(Math.max(area.x+8,Math.min(point.x,area.x+area.width-width-8))),y:Math.round(Math.max(area.y+8,Math.min(point.y,area.y+area.height-height-8))),show:false,frame:false,transparent:true,resizable:false,maximizable:false,minimizable:false,skipTaskbar:true,alwaysOnTop:true,hasShadow:false,webPreferences:{preload:path.join(__dirname,'pet-menu-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
     current=window;
     window.once('ready-to-show',()=>{if(!window.isDestroyed()){window.show();window.focus();}});
-    window.on('blur',()=>{if(!window.isDestroyed())window.close();});
+    window.on('blur',()=>{if(!window.isDestroyed()&&!pending.has(window))window.close();});
     window.on('closed',()=>{if(current===window)current=null;});
     window.loadFile(path.join(__dirname,'pet-menu.html')).catch(error=>{console.error(error);if(!window.isDestroyed())window.close();});
     return window;

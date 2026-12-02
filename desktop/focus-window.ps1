@@ -1,4 +1,5 @@
-param([int]$PetProcessId=0)
+﻿param([int]$PetProcessId=0)
+[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false)
 Add-Type @"
 using System;
 using System.Runtime.InteropServices;
@@ -21,12 +22,21 @@ public class FocusWindow {
  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr w,IntPtr after,int x,int y,int cx,int cy,uint flags);
  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr w,out uint pid);
  [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr w);
+ [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr w);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr w,System.Text.StringBuilder text,int count);
 }
 "@
 [void][FocusWindow]::SetProcessDPIAware()
 Add-Type -AssemblyName System.Windows.Forms
 $target=[IntPtr]::Zero
 $lastExternal=[IntPtr]::Zero
+$captured=[IntPtr]::Zero
+function Test-TargetWindow([IntPtr]$handle){
+ if($handle -eq [IntPtr]::Zero -or -not [FocusWindow]::IsWindow($handle) -or -not [FocusWindow]::IsWindowVisible($handle)){return $false}
+ $class=New-Object System.Text.StringBuilder 256
+ [void][FocusWindow]::GetClassName($handle,$class,256)
+ return $class.ToString() -notin @('Progman','WorkerW','Shell_TrayWnd','Shell_SecondaryTrayWnd')
+}
 $wasZoomed=$false
 $previousStyle=0
 $previousRect=New-Object FocusWindow+RECT
@@ -36,7 +46,7 @@ try {
   $current=[FocusWindow]::GetForegroundWindow()
   $currentPid=[uint32]0
   [void][FocusWindow]::GetWindowThreadProcessId($current,[ref]$currentPid)
-  if($currentPid -ne $PetProcessId -and $currentPid -ne $PID -and $current -ne [IntPtr]::Zero){$lastExternal=$current}
+  if($currentPid -ne $PetProcessId -and $currentPid -ne $PID -and (Test-TargetWindow $current)){$lastExternal=$current}
   $command=''
   if(-not [FocusWindow]::Commands.TryDequeue([ref]$command)){if([FocusWindow]::Done){break};Start-Sleep -Milliseconds 50;continue}
   if($command.StartsWith('sample ')){
@@ -46,14 +56,16 @@ try {
    [Console]::WriteLine('{"type":"ink","light":'+(($total/2 -lt 128).ToString().ToLower())+'}')
    continue
   }
-  if($command -eq 'enter' -and $target -eq [IntPtr]::Zero){
-   $candidate=[FocusWindow]::GetForegroundWindow()
+  if($command -match '^capture(?: ([0-9]+))?$'){$captured=if($Matches[1]){[IntPtr]::new([long]$Matches[1])}else{$lastExternal};continue}
+  if($command -match '^enter(?: ([0-9]+))?$' -and $target -eq [IntPtr]::Zero){
+   $candidate=if($Matches[1]){[IntPtr]::new([long]$Matches[1])}elseif(Test-TargetWindow $captured){$captured}else{[FocusWindow]::GetForegroundWindow()}
+   $captured=[IntPtr]::Zero
    $targetPid=[uint32]0
    [void][FocusWindow]::GetWindowThreadProcessId($candidate,[ref]$targetPid)
    if($targetPid -eq $PetProcessId){$candidate=$lastExternal}
-   if($candidate -eq [IntPtr]::Zero -or -not [FocusWindow]::IsWindow($candidate)){continue}
+   if(-not (Test-TargetWindow $candidate)){[Console]::WriteLine('{"type":"focus","ok":false,"error":"请先点选需要专注的应用，再右键小人。"}');continue}
    [void][FocusWindow]::GetWindowThreadProcessId($candidate,[ref]$targetPid)
-   if($targetPid -eq $PetProcessId -or $targetPid -eq $PID){continue}
+   if($targetPid -eq $PetProcessId -or $targetPid -eq $PID){[Console]::WriteLine('{"type":"focus","ok":false,"error":"没有找到需要专注的应用，请先点选一个应用窗口。"}');continue}
    $target=$candidate
    [void][FocusWindow]::GetWindowRect($target,[ref]$previousRect)
    $wasZoomed=[FocusWindow]::IsZoomed($target)
@@ -64,7 +76,8 @@ try {
    [void][FocusWindow]::SetWindowPos($target,[IntPtr]::Zero,$bounds.X,$bounds.Y,$bounds.Width,$bounds.Height,0x0034)
    foreach($retry in 1..3){Start-Sleep -Milliseconds 120;[void][FocusWindow]::SetWindowPos($target,[IntPtr]::Zero,$bounds.X,$bounds.Y,$bounds.Width,$bounds.Height,0x0034)}
    $actual=New-Object FocusWindow+RECT;[void][FocusWindow]::GetWindowRect($target,[ref]$actual)
-   [Console]::WriteLine(('{"type":"focus","width":'+($actual.Right-$actual.Left)+',"height":'+($actual.Bottom-$actual.Top)+',"expectedWidth":'+$bounds.Width+',"expectedHeight":'+$bounds.Height+'}'))
+   $ok=($actual.Right-$actual.Left -ge $bounds.Width -and $actual.Bottom-$actual.Top -ge $bounds.Height)
+   [Console]::WriteLine(('{"type":"focus","ok":'+$ok.ToString().ToLower()+',"targetPid":'+$targetPid+',"width":'+($actual.Right-$actual.Left)+',"height":'+($actual.Bottom-$actual.Top)+',"expectedWidth":'+$bounds.Width+',"expectedHeight":'+$bounds.Height+'}'))
   } elseif($command -eq 'exit' -and $target -ne [IntPtr]::Zero){
    [void][FocusWindow]::SetWindowLong($target,-16,$previousStyle)
    [void][FocusWindow]::SetWindowPos($target,[IntPtr]::Zero,$previousRect.Left,$previousRect.Top,($previousRect.Right-$previousRect.Left),($previousRect.Bottom-$previousRect.Top),0x0034)

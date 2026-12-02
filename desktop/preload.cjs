@@ -1,5 +1,7 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('desktopPet',{
+  progress:()=>ipcRenderer.invoke('pet:progress'),
+  dismissIntro:()=>ipcRenderer.invoke('pet:intro-seen'),
   applyTodayAvatar:appearance=>ipcRenderer.invoke('pet:today-avatar',appearance),
   appearanceApplied:(id,error)=>ipcRenderer.send('pet:appearance-applied',{id,error}),
   burst:point=>ipcRenderer.send('pet:burst',point),

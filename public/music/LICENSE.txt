@@ -1,0 +1,11 @@
+Music loop variations — obscure music (2014)
+Source: https://opengameart.org/content/music-loop-variations
+Download: https://opengameart.org/sites/default/files/loops.zip
+License: Creative Commons Zero (CC0 1.0 Public Domain Dedication)
+License text: https://creativecommons.org/publicdomain/zero/1.0/
+The author describes these as six loops at 100 BPM, released under public domain.
+
+Bundled: level1-step1.wav -> good-1.wav, level1-step2.wav -> good-2.wav
+Modification: converted from float WAV to 16-bit PCM WAV; no tempo change.
+Both tracks loop every 9.6 seconds (16 beats at 100 BPM).
+Music source and license verified on 2026-12-02. Attribution is included voluntarily.

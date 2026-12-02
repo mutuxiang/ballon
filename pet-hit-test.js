@@ -17,6 +17,7 @@ export function mountPetHitTest(renderer,desktop){
       gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
       hit=pixel[3]>16;
     }
-    desktop.hitTest(hit);
+    const element=typeof document==='undefined'?null:document.elementFromPoint(x*innerWidth/width,(height-1-y)*innerHeight/height);
+    desktop.hitTest(hit||Boolean(element?.closest('[data-pet-ui]')));
   };
 }

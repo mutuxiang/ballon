@@ -29,7 +29,9 @@ api.state().then(state=>{
     if(art){icon.style.backgroundImage=`url("${art.url}")`;icon.style.backgroundSize=art.size;icon.style.backgroundPosition=art.position;}
     else icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#4d716e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 4-5 3 2 5 3-1v9h8v-9l3 1 2-5-5-3c0 2-1.4 3-4 3S8 6 8 4Z" fill="#d6e7e3"/></svg>';
     label.textContent=theme.name;label.className='theme-label';button.append(icon,label);
-    button.setAttribute('aria-pressed',String(theme.id===state.theme));button.onclick=()=>act('theme',theme.id);document.querySelector('#themes').append(button);
+    if(theme.locked){button.classList.add('locked');const lock=document.createElement('small');lock.textContent='待解锁';button.append(lock);button.title=`累计命中 ${state.progress.hits} / ${theme.target} 次；点击进入游玩模式`;button.onclick=()=>act('play');}
+    else button.onclick=()=>act('theme',theme.id);
+    button.setAttribute('aria-pressed',String(!theme.locked&&theme.id===state.theme));document.querySelector('#themes').append(button);
   }
   if(state.unlocks?.length){
     for(const slot of state.unlocks){

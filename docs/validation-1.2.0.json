@@ -1,0 +1,31 @@
+{
+  "version": "1.2.0",
+  "date": "2026-12-02",
+  "automated_tests_passed": 63,
+  "packaged_gameplay": {
+    "end": {
+      "phase": "over",
+      "hits": 15,
+      "score": 300,
+      "time": 22.741333333333333,
+      "targets": 19
+    },
+    "maxCenterError": 8.881784197001252e-16,
+    "angles": 10,
+    "damageVoice": true,
+    "damageBlink": true,
+    "resized": true,
+    "alternatingSteps": false
+  },
+  "artifacts": {
+    "ballon-desktop-pet-1.2.0-setup-x64.exe": {
+      "bytes": 174785730,
+      "sha256": "47e6b27b1ae3440315bb17f13a0fedea2390872d02eac938ba99925621582d6c"
+    },
+    "ballon-taptap-1.2.0-win-x64.zip": {
+      "bytes": 226416486,
+      "sha256": "543bb08af2d90a4bd2177c9c5a619668e1d2e4f2e966d08e70d82d841029a8d5"
+    }
+  },
+  "taptap_client_success_path_tested": false
+}

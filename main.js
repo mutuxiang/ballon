@@ -1,4 +1,5 @@
 import {createTypingMotion} from './typing-motion.js';
+import {mountOnboarding} from './onboarding.js';
 import {createMangaMotion} from './manga-motion.js';
 import {createFocusManga} from './focus-manga.js';
 import {mountPetHitTest} from './pet-hit-test.js';
@@ -21,6 +22,7 @@ import {createTodayAppearance,mountStoredAppearance} from './today-appearance.js
 
 const stage=document.querySelector('#stage');
 const petMode=new URLSearchParams(location.search).has('pet');
+let playProgress=petMode&&window.desktopPet?await window.desktopPet.progress():null;
 const petSizes=[.5,.75,1,1.25,1.5];
 let petScale=1;
 if(petMode)try{
@@ -69,6 +71,7 @@ const simulation=new AirPhysics(character,{seed:Date.now()>>>0,depthMotion:petMo
 const themeSkins=createThemeSkins(scene,character,camera,{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
 themeSkins.bind(simulation);
 const themePicker=mountThemePicker(document.querySelector('#air-states'),themeSkins);
+if(playProgress&&!playProgress.unlocked.includes(themeSkins.active))themePicker.select('none');
 // Start from the original appearance, then restore today's custom palette.
 clothing.select('plain');skins.select('chill');skinGradient.setEnabled(true);
 const todayAppearance=createTodayAppearance(character,skins,skinGradient);
@@ -146,8 +149,11 @@ haloGeometry.setAttribute('position',new THREE.Float32BufferAttribute(haloPositi
 const focusSprite=new THREE.LineSegments(haloGeometry,new THREE.LineBasicMaterial({color:0x242424}));focusSprite.visible=false;scene.add(focusSprite);
 let typingRate=0,typingEnabled=false;
 const typingMotion=createTypingMotion();
+let updateOnboarding=()=>{};
 if(petMode&&window.desktopPet){
+  updateOnboarding=mountOnboarding(window.desktopPet,playProgress);
   window.desktopPet.onAction(({type,value})=>{
+    if(type==='progress'){playProgress=value;if(!playProgress.unlocked.includes(themeSkins.active))themePicker.select('none');}
     if(type!=='today-appearance')return;
     try{applyTodayAvatar(value.appearance);window.desktopPet.appearanceApplied(value.id);}
     catch(error){window.desktopPet.appearanceApplied(value.id,error.message);}
@@ -243,6 +249,7 @@ renderer.setAnimationLoop(()=>{
   const typingFrame=typingMotion.update(dt,matchMedia('(prefers-reduced-motion: reduce)').matches);
   simulation.pedalLean=typingFrame.lean;
   character.scale.set(typingFrame.width,typingFrame.height,typingFrame.width);
+  if(petMode){const headPoint=character.localToWorld(simulation.nodes[24].p.clone().add(new THREE.Vector3(0,.6,0))).project(camera);updateOnboarding({x:(headPoint.x+1)*innerWidth/2,y:(1-headPoint.y)*innerHeight/2});}
   skinGradient.update(simulation);skins.setFocus(simulation.superMode);
   focusManga.update(playing?dt*speed:0,simulation);
   focusSprite.visible=false;const focusFrame=simulation.sample(5.15);focusSprite.position.copy(focusFrame.c);focusSprite.position.z-=.8;
