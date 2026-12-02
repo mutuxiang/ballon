@@ -144,9 +144,6 @@ for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=.85+(i%3)*.05,R=r+.18+(i%4)*.09;h
 haloGeometry.setAttribute('position',new THREE.Float32BufferAttribute(haloPositions,3));
 const focusSprite=new THREE.LineSegments(haloGeometry,new THREE.LineBasicMaterial({color:0x242424}));focusSprite.visible=false;scene.add(focusSprite);
 let typingRate=0,typingEnabled=false;
-const typingBadge=document.createElement('button');typingBadge.textContent='右键开启键盘互动';
-typingBadge.style.cssText='position:fixed;bottom:12px;left:50%;transform:translateX(-50%);border:1px solid #d8ded8;border-radius:20px;padding:7px 14px;background:#fff9ed;color:#40564c;font:12px system-ui;cursor:pointer';
-if(petMode){document.body.append(typingBadge);typingBadge.onclick=()=>window.desktopPet?.menu();}
 if(petMode&&window.desktopPet){
   window.desktopPet.onAction(({type,value})=>{
     if(type!=='today-appearance')return;
@@ -156,7 +153,7 @@ if(petMode&&window.desktopPet){
   const publishPetOptions=()=>window.desktopPet.configure({scale:petScale,theme:themeSkins.active,themes:THEMES.map(s=>({id:s.id,name:s.name})),unlocks:[]});
   themeSkins.subscribe(publishPetOptions);
   window.desktopPet.onAction(({type,value})=>{
-    if(type==='typing'){typingRate=value.rate;typingEnabled=value.enabled;selectState(!typingEnabled?'low':typingRate>3?'high':typingRate>0?'low':'none');typingBadge.textContent=typingEnabled?(typingRate>0?'正在陪你打字 · '+Math.round(typingRate*60)+' 次/分钟':'歇一会儿，等你回来'):'右键开启键盘互动';}
+    if(type==='typing'){typingRate=value.rate;typingEnabled=value.enabled;selectState(!typingEnabled?'low':typingRate>3?'high':typingRate>0?'low':'none');}
     if(type==='ink')focusSprite.material.color.set(value?0xf5f5ed:0x242424);
     if(type==='theme')themePicker.select(value);if(type==='pause')play.click();
   });

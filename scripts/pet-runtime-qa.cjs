@@ -5,8 +5,8 @@ app.on('web-contents-created',(_,contents)=>{contents.on('console-message',(_,le
 require('../desktop/main.cjs');
 app.whenReady().then(()=>setTimeout(async()=>{try{
   const pet=BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().includes('index.html'));
-  const state=await pet.webContents.executeJavaScript('({ready:!!window.dancer,canvas:!!document.querySelector("canvas"),sensor:!!window.desktopPet.imu})');
-  if(!state.ready||!state.canvas||state.sensor)throw Error(JSON.stringify(state));
+  const state=await pet.webContents.executeJavaScript("({ready:!!window.dancer,canvas:!!document.querySelector(\"canvas\"),sensor:!!window.desktopPet.imu,bubble:!!document.querySelector(\"button[style]\")})");
+  if(!state.ready||!state.canvas||state.sensor||state.bubble)throw Error(JSON.stringify(state));
   ipcMain.emit('pet:menu',{sender:pet.webContents});
   await new Promise(r=>setTimeout(r,1000));
   let menu=BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().includes('pet-menu.html'));
