@@ -91,7 +91,7 @@ app.whenReady().then(async()=>{
   ipcMain.handle('pet:today-avatar',(event,appearance)=>photoController.apply(event.sender,appearance));
   win.on('closed',()=>photoController.close());
   const held=new Set();
-  uIOhook.on('keydown',event=>{if(!typingEnabled||held.has(event.keycode))return;held.add(event.keycode);typingMeter.hit();});
+  uIOhook.on('keydown',event=>{if(event.keycode===UiohookKey.Escape&&focusActive)setFocus(false);if(!typingEnabled||held.has(event.keycode))return;held.add(event.keycode);typingMeter.hit();});
   uIOhook.on('keyup',event=>held.delete(event.keycode));
   function setTyping(enabled){
     typingEnabled=false;clearInterval(typingTimer);typingTimer=null;
@@ -100,14 +100,20 @@ app.whenReady().then(async()=>{
     send('typing',{rate:0,enabled:typingEnabled});
     if(typingEnabled)typingTimer=setInterval(()=>send('typing',{...typingMeter.sample(),enabled:true}),250);
   }
-  function endFocus(){focusHelper?.stdin.write('exit\n');focusActive=false;}
-  ipcMain.on('pet:focus',(_e,active)=>{focusActive=active;focusHelper?.stdin.write(active?'enter\n':'exit\n');if(!active&&impactWindow&&!impactWindow.isDestroyed())impactWindow.close();});
-
+  function setFocus(active){
+    focusActive=Boolean(active);
+    focusHelper?.stdin.write(focusActive?'enter\n':'exit\n');
+    send('focus-mode',focusActive);
+    if(!focusActive&&impactWindow&&!impactWindow.isDestroyed())impactWindow.close();
+  }
+  ipcMain.on('pet:focus',(event,active)=>{if(event.sender===win.webContents)setFocus(active);});
+  win.webContents.on('did-finish-load',()=>send('focus-mode',focusActive));
+  try{setTyping(true);}catch(error){console.error(error.message);}
   const menuController=require('./pet-menu-window.cjs').createPetMenuWindow({
     BrowserWindow,ipcMain,screen,parent:win,
-    getState:()=>({themes:options.themes||[],theme:options.theme||'none',scale:petScale,typingEnabled,unlocks:[]}),
+    getState:()=>({themes:options.themes||[],theme:options.theme||'none',scale:petScale,typingEnabled,focusActive,unlocks:[]}),
     onAction:async(action,value)=>{
-      if(action==='typing')setTyping(!typingEnabled);
+      if(action==='focus')setFocus(!focusActive);
       else if(action==='custom')photoController.open();
       else if(action==='reset')await appearanceRelay.apply(null);
       else if(action==='theme'&&(options.themes||[]).some(theme=>theme.id===value))send('theme',value);

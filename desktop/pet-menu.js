@@ -13,7 +13,8 @@ document.querySelectorAll('[data-panel]').forEach(button=>button.onclick=()=>{
   });resize();
 });
 api.state().then(state=>{
-  document.querySelector('#typing-label').textContent=state.typingEnabled?'关闭键盘互动':'开启键盘互动（仅统计频率）';
+  document.querySelector('#focus-label').textContent=state.focusActive?'退出专注模式（Esc）':'进入专注模式';
+  document.querySelector('[data-action=focus]').setAttribute('aria-pressed',String(state.focusActive));
   const themeArt={
     fishing:{url:'../dist/break-skin-atlas-v1.png',size:'400% 400%',position:'0% 0%'},
     breathe:{url:'../dist/relax-neck-pillow-v2.png',size:'contain',position:'center'},

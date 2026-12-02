@@ -1,3 +1,4 @@
+import {createTypingMotion} from './typing-motion.js';
 import {createMangaMotion} from './manga-motion.js';
 import {createFocusManga} from './focus-manga.js';
 import {mountPetHitTest} from './pet-hit-test.js';
@@ -144,6 +145,7 @@ for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=.85+(i%3)*.05,R=r+.18+(i%4)*.09;h
 haloGeometry.setAttribute('position',new THREE.Float32BufferAttribute(haloPositions,3));
 const focusSprite=new THREE.LineSegments(haloGeometry,new THREE.LineBasicMaterial({color:0x242424}));focusSprite.visible=false;scene.add(focusSprite);
 let typingRate=0,typingEnabled=false;
+const typingMotion=createTypingMotion();
 if(petMode&&window.desktopPet){
   window.desktopPet.onAction(({type,value})=>{
     if(type!=='today-appearance')return;
@@ -153,7 +155,8 @@ if(petMode&&window.desktopPet){
   const publishPetOptions=()=>window.desktopPet.configure({scale:petScale,theme:themeSkins.active,themes:THEMES.map(s=>({id:s.id,name:s.name})),unlocks:[]});
   themeSkins.subscribe(publishPetOptions);
   window.desktopPet.onAction(({type,value})=>{
-    if(type==='typing'){typingRate=value.rate;typingEnabled=value.enabled;selectState(!typingEnabled?'low':typingRate>3?'high':typingRate>0?'low':'none');}
+    if(type==='typing'){typingRate=value.rate;typingEnabled=value.enabled;typingMotion.input(value);selectState(simulation.superMode?'high':!typingEnabled?'low':typingRate>3?'high':typingRate>0?'low':'none');}
+    if(type==='focus-mode'){simulation.superMode=Boolean(value);selectState(value?'high':typingRate>3?'high':typingRate>0?'low':'none');}
     if(type==='ink')focusSprite.material.color.set(value?0xf5f5ed:0x242424);
     if(type==='theme')themePicker.select(value);if(type==='pause')play.click();
   });
@@ -237,7 +240,9 @@ renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05);
   if(document.hidden)return;
   if(current&&playing)simulation.update(dt*speed);
-  simulation.pedalLean=typingEnabled?Math.sin(performance.now()/180)*Math.min(typingRate/8,1)*.35:0;
+  const typingFrame=typingMotion.update(dt,matchMedia('(prefers-reduced-motion: reduce)').matches);
+  simulation.pedalLean=typingFrame.lean;
+  character.scale.set(typingFrame.width,typingFrame.height,typingFrame.width);
   skinGradient.update(simulation);skins.setFocus(simulation.superMode);
   focusManga.update(playing?dt*speed:0,simulation);
   focusSprite.visible=false;const focusFrame=simulation.sample(5.15);focusSprite.position.copy(focusFrame.c);focusSprite.position.z-=.8;
