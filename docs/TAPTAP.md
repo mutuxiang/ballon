@@ -14,10 +14,10 @@
 ## 包体
 npm ci && npm test && npm run pack:win。
 将 release/win-unpacked 的完整内容作为纯净包上传，启动项选择其中的 exe；不要只上传单个 exe。
-上传后从 TapTap 客户端下载，验收首次启动、互动开关、停止输入恢复、退出后无残留进程、拍照拒绝授权和多显示器拖动。
+上传后从 TapTap 客户端下载，验收首次启动、自动键盘互动、专注模式、停止输入恢复、退出后无残留进程、拍照拒绝授权和多显示器拖动。
 
 ## 尚需开发者完成的平台事项
-1. 在后台创建 PC 游戏并提供实际 Client ID；按官方要求接入并测试启动校验 SDK。当前 Electron 项目尚未接入，不得把此包标为正式上线完成。
+1. 已有 PC 游戏「鼓足气」（游戏 ID 1120305，厂商 ID 563230），Client ID 已记录。仍需提供 Client Public Key 并接入、测试启动校验 SDK。当前 Electron 项目尚未接入，不得把此包标为正式上线完成。
 2. 根据后台要求补充主体资质、著作权和素材授权资料、隐私政策的公开地址、联系方式及商店截图；确认资源使用权。
 3. 最终包体完成平台自测和审核。建议取得代码签名证书后签名；当前包体未签名。
 
@@ -27,4 +27,6 @@ https://developer.taptap.cn/docs/pc-store/guide/pc-bundle/
 
 正式上线必须接入启动校验 SDK；免费测试也需按平台实际审核要求确认接入方式。
 
-用户提供的 TapTap ID：487433231，记录于 desktop/taptap-config.json，待核对是否为 SDK Client ID；当前尚未接入启动校验。
+用户提供的 Client ID：c6lpsnt6hvo5mbrrdr，记录于 desktop/taptap-config.json；Client Public Key 尚未提供，当前尚未接入启动校验。
+
+当前 PC C++ SDK 初始化需 Client Public Key，参考：https://developer.taptap.cn/docs/pc/cpp-sdk/quickstart/
