@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-02",
+  "github_repository": "mutuxiang/ballon",
+  "taptap_app_id": 1120305,
+  "taptap_developer_id": 563230,
+  "windows_package": {
+    "branch": "0",
+    "package_id": "27166",
+    "status": "ready",
+    "type": "windows",
+    "version_name": "1.2.0"
+  },
+  "verified_bindings": [
+    {
+      "package_id": "27166",
+      "revision": 1397444,
+      "slot": "windows"
+    }
+  ],
+  "screenshots_count": 4,
+  "pc_anti_addiction_status": "1",
+  "precheck": {
+    "blockers": [
+      {
+        "code": "SUBMIT_ELIGIBILITY",
+        "field_ids": [],
+        "message": "厂商未认证，无法提交审核"
+      }
+    ],
+    "preaudit_passed": true,
+    "preaudit_status": "passed",
+    "version_id": "1397444",
+    "warnings": [
+      {
+        "code": "DEVELOPER_ELIGIBILITY_BLOCKED",
+        "field_ids": [],
+        "message": "当前状态不允许本次操作"
+      },
+      {
+        "code": "QUALIFICATION_INCOMPLETE",
+        "field_ids": [],
+        "message": "仍有资质待完成：AI 接入声明（已保存）、隐私合规（已保存）、防沉迷合规材料（已保存）。继续提审可能被驳回。"
+      },
+      {
+        "code": "AGE_GRADE_REQUIRED",
+        "field_ids": [
+          "age_grade"
+        ],
+        "message": "游戏适龄分级（已保存）"
+      }
+    ]
+  },
+  "versions": [
+    {
+      "created_time": 1796187095,
+      "last_event": "draft_created",
+      "status": "draft",
+      "status_label": "未发布",
+      "status_value": 0,
+      "version": "V-20261202",
+      "version_id": "V-20261202"
+    }
+  ],
+  "public_taptap_release": false,
+  "taptap_client_success_path_tested": false
+}

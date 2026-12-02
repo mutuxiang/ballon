@@ -82,4 +82,3 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
  $('#game').dataset.phase=phase;$('#judgment').style.left=(width/2+game.anchor.x*scale)+'px';$('#judgment').style.top=((game.anchor.y-game.ringRadius-38)*scale)+'px';$('#judgment').style.opacity=String(Math.min(1,flash*3));character.visible=game.invulnerable<=0||Math.floor(now/100)%2===0||phase!=='playing';effect.render(scene,camera);draw();
 }
 window.rhythmPet={game,simulation,start,pause,get phase(){return phase},get feedback(){return {hurt:hurtFlash,voicePlayed:hurtVoicePlayed,damageParticles:leakParticles.length,visible:character.visible,expression:skins.active}},get alignment(){const points=body();return {root:{x:character.position.x,y:character.position.y,z:character.position.z},body:{x:points.reduce((n,p)=>n+p.x,0)/points.length,y:points.reduce((n,p)=>n+p.y,0)/points.length},ring:{...game.anchor}}}};requestAnimationFrame(frame);
-

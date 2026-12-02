@@ -1,35 +1,30 @@
-# TapTap PC 提交准备
+# TapTap PC 部署记录 · 1.2.0
 
-当前包为 Windows x64 免费桌宠候选测试包。已接入 TapSDK PC C++ 4.6.1，但尚未完成 TapTap 客户端下载启动的端到端自测，不代表已经具备正式上线条件。
+2026年12月2日，游戏“鼓足气”（1120305），厂商“象的工作室”（563230）。
 
-## 提交资料草稿
-名称：鼓足气
-简介：一只随打字节奏充气摇摆的小人，陪你工作，也陪你放空。
-详情：透明桌面伙伴，支持拖动、五档大小、主题皮肤和拍照取色。启动后键盘互动自动开启，，小人随敲击频率变得有精神，停下来时一起休息。无需脚踏设备。
-平台：Windows x64；键盘鼠标；不含付费、广告、账号和在线服务。
-隐私说明：键盘互动随 App 自动开启，只计算频率，不存储按键内容；退出 App 停止监听。配色设置存储在本机；拍照功能仅本地处理。
-图标：public/brand/app-icon.ico 和 app-logo.png。
-截图：需从最终包实机截取静止、打字互动、换肤菜单等真实画面。
+## 本次已完成
 
-## 包体
-本地直启包：npm ci && npm test && npm run pack:win。
-TapTap 渠道包：npm run pack:taptap，输出 release-taptap/win-unpacked。
-将 release-taptap/win-unpacked 的完整内容作为纯净包上传，启动项选择其中的 exe；不要只上传单个 exe。
-上传后从 TapTap 客户端下载，验收首次启动、自动键盘互动、专注模式、停止输入恢复、退出后无残留进程、拍照拒绝授权和多显示器拖动。
+- Windows x64 TapTap 渠道包 1.2.0 已上传，包体编号 27166，服务端状态 ready。
+- 已绑定到现有资料草稿 V-20261202 的 Windows 默认分支，并通过 list-packages 回读核对。
+- 游戏简介、PC 更新日志和新版实机截图已保存并核对；当前截图共 4 张。
+- 如实选择“未自行接入防沉迷，审核通过后自动应用 TapTap 平台通用防沉迷系统”，回读值为 1。
+- 新版包含键盘节奏游玩、击退 15 个结算、固定站位、皮肤解锁、首次漫画引导与专注全屏修复。
+- 本地 63 项自动测试通过；独立分享包完整实测成功击退 15 个即结算，根位置漂移近于零，受击音效及闪烁正常。
 
-## 尚需开发者完成的平台事项
-1. 已有 PC 游戏「鼓足气」（游戏 ID 1120305，厂商 ID 563230），Client ID 与公钥已配置。Electron 已通过 Koffi 调用官方 SDK，接入重启检查、初始化、游戏身份核对、回调与退出清理。仍需上传渠道包并从 TapTap 客户端下载启动完成端到端自测，不得把此包标为正式上线完成。
-2. 根据后台要求补充主体资质、著作权和素材授权资料、隐私政策的公开地址、联系方式及商店截图；确认资源使用权。
-3. 最终包体完成平台自测和审核。建议取得代码签名证书后签名；当前包体未签名。
+## 正式上线尚未完成
 
-官方要求与上传流程：
-https://developer.taptap.cn/docs/pc-store/guide/document-guide/
-https://developer.taptap.cn/docs/pc-store/guide/pc-bundle/
+审核预检仍返回“厂商未认证，无法提交审核”。AI 接入声明、隐私合规、防沉迷材料及适龄分级虽然已保存，仍需完成平台资质流程。因此本次是包体上传、资料更新和草稿绑定完成，尚未提交整版审核，未正式上线。
 
-正式上线必须接入启动校验 SDK；免费测试也需按平台实际审核要求确认接入方式。
+TapTap PC 客户端下载、SDK 成功启动路径及平台自测尚未完成，不能把本地独立包测试等同于渠道自测。渠道包固定启用 TapSDK PC C++ 4.6.1 启动校验，无运行时跳过开关；exe 目录保留 taptap_api.dll，禁止携带 taptap_client_id.txt 调试文件。
 
-用户提供的 Client ID：c6lpsnt6hvo5mbrrdr，记录于 desktop/taptap-config.json；Client Public Key 已提供并通过 RSA 2048 位格式校验。当前已接入启动校验，平台端到端自测尚未完成。
+开发者后台：https://developer.taptap.cn/563230/app/1120305/update-app-v2?version=V-20261202
 
-当前 PC C++ SDK 初始化需 Client Public Key，参考：https://developer.taptap.cn/docs/pc/cpp-sdk/quickstart/
+机器可读回执见 deployment-1.2.0.json；软件测试与包体摘要见 validation-1.2.0.json。
 
-渠道包固定在包内标记为 TapTap 渠道，无运行时跳过校验开关；本地直启包不启用 SDK。渠道包 exe 目录需保留 taptap_api.dll。正式渠道包禁止携带 taptap_client_id.txt 调试配置。
+## 构建
+
+- 独立安装包：npm run pack:share，输出 release-share/ballon-desktop-pet-1.2.0-setup-x64.exe。
+- TapTap 渠道包：npm run pack:taptap，输出 release-taptap/win-unpacked；将完整目录内容压缩成 ZIP，启动项为根目录的 鼓足气.exe。
+- 公开源码与独立安装包：https://github.com/mutuxiang/ballon/releases/tag/v1.2.0
+
+隐私政策：docs/PRIVACY.md；AI 素材说明：docs/AI-ASSETS.md；CC0 音乐来源：public/music/LICENSE.txt。
