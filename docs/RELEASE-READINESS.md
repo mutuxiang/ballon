@@ -35,3 +35,7 @@ AI 素材说明：https://github.com/mutuxiang/ballon/blob/main/docs/AI-ASSETS.m
 
 官方资料要求：https://developer.taptap.cn/docs/store/release/publish/material/
 官方 SDK 接入：https://developer.taptap.cn/docs/pc/cpp-sdk/quickstart/
+
+## 美术资产更新（Figma 原稿复用 v2）
+
+已将横版宣传图、PC 横封面、粉色竖封面、透明 Logo、无文字游戏库背景和方形宣传图替换为 Figma 原资产适配版本，并逐项核对后台读回地址。来源为用户的 TapTap 页面 407:7；原始 Figma 未改动，未调用 Figma 生成式工具。透明 Logo 使用内置 image_gen 去底；其余由原插画与字标本地重排。详情、尺寸、来源及生成提示词见 store-assets/README.md 与 manifest.json。实际运行截图和视频没有替换为海报。此前的实名认证、资质须知和平台启动自测事项仍待完成；没有提审或发布。

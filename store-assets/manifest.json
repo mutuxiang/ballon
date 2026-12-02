@@ -1,0 +1,67 @@
+{
+  "figmaFileKey": "KZ8SNJMOkYNVQ3Y8ObOUXA",
+  "figmaPageNode": "407:7",
+  "sourceNodes": {
+    "greenIllustration": "407:308",
+    "blackChineseWordmark": "407:311",
+    "blackEnglishWordmark": "407:314",
+    "creamChineseWordmark": "407:266",
+    "creamEnglishWordmark": "407:267",
+    "pinkIllustration": "407:274"
+  },
+  "figmaAccess": "read_and_export_only",
+  "figmaGenerativeToolsUsed": false,
+  "imageGeneration": {
+    "tool": "built-in image_gen",
+    "purpose": "Transparent background extraction of the existing black logo lockup",
+    "sources": [
+      "407:311",
+      "407:314"
+    ],
+    "output": "store-assets/taptap-v2/logo.png"
+  },
+  "artifacts": [
+    {
+      "file": "store-assets/taptap-v2/banner.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1116945,
+      "sha256": "e25ba1e976af7779814d58ec56c2c8c474e872b4210f71941fce359f0143e214"
+    },
+    {
+      "file": "store-assets/taptap-v2/cover-vertical.png",
+      "width": 1200,
+      "height": 1800,
+      "bytes": 1137955,
+      "sha256": "a2b90460ba26be5276033775e560dd31d4ee607d012daeee96dc54824945d28c"
+    },
+    {
+      "file": "store-assets/taptap-v2/cover.png",
+      "width": 920,
+      "height": 430,
+      "bytes": 288049,
+      "sha256": "9341c27b7b3121ed8e1530686e73a9b10b5e617ec14dfbe6fc567c9d98f38d8b"
+    },
+    {
+      "file": "store-assets/taptap-v2/library-hero.png",
+      "width": 3840,
+      "height": 1240,
+      "bytes": 1168375,
+      "sha256": "08b38485e8ce8e0cd3a04ac59dc51a2399684110b7f74765ac4acd9f197647b0"
+    },
+    {
+      "file": "store-assets/taptap-v2/logo.png",
+      "width": 2172,
+      "height": 724,
+      "bytes": 785892,
+      "sha256": "9c1b23c9b7d620e981862b57dfc352cf6aef3ef0552340c2aaf2f2493d5b71aa"
+    },
+    {
+      "file": "store-assets/taptap-v2/square-promo.png",
+      "width": 1440,
+      "height": 1440,
+      "bytes": 1394427,
+      "sha256": "8d4ceff8122ce946e67441158949c64ab9e2a94ebf5e584298c7cd2e6b6c33df"
+    }
+  ]
+}
