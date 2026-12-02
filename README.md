@@ -10,4 +10,4 @@ Windows x64 桌面伙伴。从 ballon-2.0 的 b23d363 派生，仅向 mutuxiang/
 验证：npm test 和 npm run build。
 打包：npm run pack:win，输出 release/win-unpacked，直接运行其中的 exe。
 
-TapTap 的正式上线前置事项见 docs/TAPTAP.md；当前为候选测试包，尚未完成平台启动校验接入。
+TapTap 的正式上线前置事项见 docs/TAPTAP.md；已接入平台启动校验，使用 npm run pack:taptap 生成渠道包；尚需平台下载启动的端到端自测。

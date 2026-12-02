@@ -2,6 +2,8 @@
   "developerId": 563230,
   "appId": 1120305,
   "clientId": "c6lpsnt6hvo5mbrrdr",
-  "clientPublicKey": null,
-  "launchVerificationIntegrated": false
+  "clientPublicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAs+K/D6x5oTpNoBK6cm7lsScwcLXRRbHiIADdX/YSRXcGaHt52ik0CCz1dfU7nJnny7dybXLlr2xXHk2TgGzHbcX9Sr2VHMYjx/hLKP9XcDy/ONsXzIvOxVOnE3J/DbneiEQswkBjBqFWSn1wAtPpukwXqRAryLoUHa98d1dwCSgMO4oAiEwiflf0S2r7HxC99/FN4DAuZQi5Y6TZi3ZQHThhEcL5DDyw6cM9o9yoFqc6JWrZ8VY6dEhWkAv4GMkeLCtuy2MiK1uVzsl3uVSJmzhY1gDE7PkEnZ0NOxh98GZnWPk+MtPr4dM9hYQ1x7cOMgh7W3awLcVAS0ugZwZSXwIDAQAB",
+  "launchVerificationIntegrated": true,
+  "platformSelfTestPassed": false,
+  "sdkVersion": "4.6.1"
 }

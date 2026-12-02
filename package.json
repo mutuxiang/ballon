@@ -5,7 +5,7 @@
   "description": "随打字节奏摇摆的桌面伙伴",
   "main": "desktop/main.cjs",
   "scripts": {
-    "test": "node --test typing-meter.test.cjs typing-motion.test.mjs today-camera.test.mjs today-palette.test.mjs desktop/today-photo-window.test.cjs desktop/today-appearance-ipc.test.cjs pet-hit-test.test.mjs",
+    "test": "node --test typing-meter.test.cjs desktop/taptap-launch.test.cjs typing-motion.test.mjs today-camera.test.mjs today-palette.test.mjs desktop/today-photo-window.test.cjs desktop/today-appearance-ipc.test.cjs pet-hit-test.test.mjs",
     "test:pet-ui": "node --test typing-meter.test.cjs today-camera.test.mjs today-palette.test.mjs desktop/today-photo-window.test.cjs desktop/today-appearance-ipc.test.cjs pet-hit-test.test.mjs",
     "dev": "vite --host 127.0.0.1",
     "model": "node export.mjs",
@@ -13,13 +13,15 @@
     "pet": "npm run build && electron .",
     "pet:start": "electron .",
     "shortcut": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/install-shortcut.ps1",
-    "pack:win": "npm run build && electron --version && electron-builder --win --x64 --dir --publish never"
+    "pack:win": "npm run build && electron --version && electron-builder --win --x64 --dir --publish never",
+    "pack:taptap": "npm run build && electron --version && node scripts/pack-taptap.cjs"
   },
   "keywords": [],
   "author": "mutuxiang",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "koffi": "3.4.0",
     "three": "0.185.1",
     "uiohook-napi": "^1.5.5"
   },
@@ -45,7 +47,9 @@
       "package.json"
     ],
     "asarUnpack": [
-      "node_modules/uiohook-napi/**/*"
+      "node_modules/uiohook-napi/**/*",
+      "node_modules/koffi/**/*",
+      "node_modules/@koromix/**/*"
     ],
     "win": {
       "icon": "public/brand/app-icon.ico",

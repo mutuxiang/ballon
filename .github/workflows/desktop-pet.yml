@@ -12,7 +12,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run pack:win
+      - run: npm run pack:taptap
       - uses: actions/upload-artifact@v4
         with:
           name: ballon-windows-x64
           path: release/win-unpacked/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ballon-taptap-windows-x64
+          path: release-taptap/win-unpacked/

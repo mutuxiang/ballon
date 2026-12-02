@@ -19,6 +19,15 @@ if(!app.requestSingleInstanceLock())app.quit();
 app.on('second-instance',()=>{win?.show();});
 app.on('before-quit',()=>{quitting=true;});
 app.whenReady().then(async()=>{
+  if(require('../package.json').distributionChannel==='taptap'){
+    try{
+      const {createTapLaunch,loadTapNative}=require('./taptap-launch.cjs');
+      const tap=createTapLaunch({native:loadTapNative(path.join(path.dirname(app.getPath('exe')),'taptap_api.dll')),config:require('./taptap-config.json'),onPlatformExit:()=>app.quit()});
+      if(!tap.start()){app.quit();return;}
+      app.once('will-quit',()=>tap.stop());
+    }catch(error){require('electron').dialog.showErrorBox('鼓足气 · TapTap 启动校验',error.message);app.quit();return;}
+  }
+
   focusHelper=spawn('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',path.join(__dirname,'focus-window.ps1'),'-PetProcessId',String(process.pid)],{windowsHide:true,stdio:['pipe','pipe','pipe']});
   focusHelper.stdin.on('error',e=>console.error('Focus helper input:',e.message));
   focusHelper.stderr.on('data',data=>console.error(String(data)));
