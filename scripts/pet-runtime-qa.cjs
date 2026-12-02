@@ -1,0 +1,23 @@
+const {app,BrowserWindow,ipcMain}=require('electron');
+const fs=require('node:fs');
+const errors=[];
+app.on('web-contents-created',(_,contents)=>{contents.on('console-message',(_,level,message)=>{if(level>=3)errors.push(message);});contents.on('render-process-gone',(_,detail)=>errors.push(JSON.stringify(detail)));});
+require('../desktop/main.cjs');
+app.whenReady().then(()=>setTimeout(async()=>{try{
+  const pet=BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().includes('index.html'));
+  const state=await pet.webContents.executeJavaScript('({ready:!!window.dancer,canvas:!!document.querySelector("canvas"),sensor:!!window.desktopPet.imu})');
+  if(!state.ready||!state.canvas||state.sensor)throw Error(JSON.stringify(state));
+  ipcMain.emit('pet:menu',{sender:pet.webContents});
+  await new Promise(r=>setTimeout(r,1000));
+  let menu=BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().includes('pet-menu.html'));
+  await menu.webContents.executeJavaScript('window.petMenu.action("typing")').catch(e=>{if(!e.message.includes('disposed'))throw e;});
+  await new Promise(r=>setTimeout(r,500));
+  ipcMain.emit('pet:menu',{sender:pet.webContents});await new Promise(r=>setTimeout(r,500));
+  menu=BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().includes('pet-menu.html'));
+  const settings=await menu.webContents.executeJavaScript('window.petMenu.state()');
+  if(!settings.typingEnabled)throw Error('Hook did not enable');
+  await menu.webContents.executeJavaScript('window.petMenu.action("typing")').catch(e=>{if(!e.message.includes('disposed'))throw e;});
+  fs.mkdirSync('release',{recursive:true});fs.writeFileSync('release/runtime.png',(await pet.capturePage()).toPNG());
+  if(errors.length)throw Error(errors.join('\n'));
+  console.log('RUNTIME PASS: render, menu, native keyboard enable/disable, no renderer errors');require('uiohook-napi').uIOhook.stop();app.quit();
+}catch(e){console.error(e);require('uiohook-napi').uIOhook.stop();process.exitCode=1;app.quit();}},4000));

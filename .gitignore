@@ -5,4 +5,16 @@ node_modules/
 !.env.example
 .DS_Store
 Thumbs.db
+.hardware-build/
+.input-validation/
+.hardware-backups/
 output/runtime-qa/
+
+__pycache__/
+*.pyc
+desktop/contact-calibration.json
+
+release/
+dist/
+
+release-local/

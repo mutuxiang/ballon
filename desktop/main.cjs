@@ -7,35 +7,18 @@ if(process.platform==='win32')app.setAppUserModelId(APP_ID);
 const path=require('node:path');
 const {uIOhook,UiohookKey}=require('uiohook-napi');
 const {spawn}=require('node:child_process');
+const {createTypingMeter}=require('./typing-meter.cjs');
 let focusHelper=null,focusActive=false;
-let pedalEnabled=true;
+let typingEnabled=false,typingTimer=null;
+const typingMeter=createTypingMeter();
 const petSizes=[.5,.75,1,1.25,1.5];
 let petScale=1;
-let win,gameWindow=null,options={themes:[]},drag=null,quitting=false;
-function openGame(){
-  if(gameWindow&&!gameWindow.isDestroyed()){
-    if(gameWindow.isMinimized())gameWindow.restore();
-    gameWindow.show();gameWindow.focus();return;
-  }
-  const display=screen.getDisplayMatching(win.getBounds());
-  const area=display.workArea,width=Math.min(1120,area.width),height=Math.min(760,area.height);
-  gameWindow=new BrowserWindow({icon:APP_ICON,x:Math.round(area.x+(area.width-width)/2),y:Math.round(area.y+(area.height-height)/2),width,height,fullscreen:false,fullscreenable:false,show:false,backgroundColor:'#f2eee5',webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
-  const opened=gameWindow;
-  opened.setMenuBarVisibility(false);
-  opened.loadFile(path.join(__dirname,'../dist/play.html')).catch(error=>{console.error('Game load failed:',error);if(!opened.isDestroyed())opened.close();});
-  opened.once('ready-to-show',()=>{if(!opened.isDestroyed()){
-    win?.webContents.send('pet:action',{type:'pedal-reset'});win?.hide();
-    opened.maximize();opened.show();opened.focus();
-  }});
-  opened.on('focus',()=>win?.webContents.send('pet:action',{type:'pedal-reset'}));
-  opened.webContents.on('render-process-gone',()=>{if(!opened.isDestroyed())opened.close();});
-  opened.on('closed',()=>{gameWindow=null;if(!quitting&&win&&!win.isDestroyed())win.show();});
-}
 
+let win,options={themes:[]},drag=null,quitting=false;
 if(!app.requestSingleInstanceLock())app.quit();
-app.on('second-instance',()=>{if(gameWindow&&!gameWindow.isDestroyed())openGame();else win?.show();});
+app.on('second-instance',()=>{win?.show();});
 app.on('before-quit',()=>{quitting=true;});
-app.whenReady().then(()=>{
+app.whenReady().then(async()=>{
   focusHelper=spawn('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',path.join(__dirname,'focus-window.ps1'),'-PetProcessId',String(process.pid)],{windowsHide:true,stdio:['pipe','pipe','pipe']});
   focusHelper.stdin.on('error',e=>console.error('Focus helper input:',e.message));
   focusHelper.stderr.on('data',data=>console.error(String(data)));
@@ -43,7 +26,7 @@ app.whenReady().then(()=>{
   ipcMain.on('pet:sample',(_e,point)=>{const b=win.getBounds(),scale=screen.getDisplayMatching(b).scaleFactor;focusHelper?.stdin.write('sample '+Math.round((b.x+point.x)*scale)+' '+Math.round((b.y+point.y)*scale)+'\n');});
 
   const area=screen.getPrimaryDisplay().workArea;
-  win=new BrowserWindow({icon:APP_ICON,width:740,height:380,x:area.x+area.width-760,y:area.y+area.height-400,transparent:true,frame:false,alwaysOnTop:true,resizable:false,maximizable:false,fullscreenable:false,hasShadow:false,backgroundColor:'#00000000',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+  win=new BrowserWindow({icon:APP_ICON,width:Math.min(740,area.width),height:Math.min(720,area.height),x:Math.max(area.x,area.x+area.width-760),y:Math.max(area.y,area.y+area.height-740),transparent:true,frame:false,alwaysOnTop:true,resizable:false,maximizable:false,fullscreenable:false,hasShadow:false,backgroundColor:'#00000000',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
   win.webContents.on('did-finish-load',()=>{
     win.webContents.setZoomFactor(1);
     win.webContents.setVisualZoomLevelLimits(1,1);
@@ -54,6 +37,24 @@ app.whenReady().then(()=>{
   win.webContents.on('zoom-changed',()=>win.webContents.setZoomFactor(1));
   win.on('closed',()=>{if(focusHelper&&!focusHelper.stdin.writableEnded)focusHelper.stdin.end('exit\n');});
   win.setMenuBarVisibility(false);win.loadFile(path.join(__dirname,'../dist/index.html'),{query:{pet:'1'}});
+  // Keep transparent headroom for tasks without letting it block the desktop.
+  win.setIgnoreMouseEvents(true,{forward:true});
+  let petHit=false,ignoringMouse=true;
+  function updateMouseEvents(){
+    const ignore=!drag&&!petHit;
+    if(ignore===ignoringMouse)return;
+    ignoringMouse=ignore;win.setIgnoreMouseEvents(ignore,{forward:true});
+  }
+  ipcMain.on('pet:hit-test',(event,hit)=>{
+    if(event.sender!==win?.webContents||win.isDestroyed())return;
+    petHit=hit===true;updateMouseEvents();
+  });
+  const cursorTimer=setInterval(()=>{
+    if(win.isDestroyed()||!win.isVisible())return;
+    const cursor=screen.getCursorScreenPoint(),bounds=win.getBounds();
+    win.webContents.send('pet:action',{type:'cursor',value:{x:cursor.x-bounds.x,y:cursor.y-bounds.y}});
+  },50);
+  win.on('closed',()=>clearInterval(cursorTimer));
   let impactWindow=null;
   ipcMain.on('pet:burst',(_e,point)=>{
     const petBounds=win.getBounds(),display=screen.getDisplayMatching(petBounds);
@@ -72,7 +73,7 @@ app.whenReady().then(()=>{
     drag=null;
     const bounds=win.getBounds(),workArea=screen.getDisplayMatching(bounds).workArea;
     const width=Math.min(Math.round(740*scale),workArea.width);
-    const height=Math.min(Math.round(380*scale),workArea.height);
+    const height=Math.min(Math.round(380*scale+340),workArea.height);
     const x=Math.round(Math.max(workArea.x,Math.min(workArea.x+workArea.width-width,bounds.x+(bounds.width-width)/2)));
     const y=Math.round(Math.max(workArea.y,Math.min(workArea.y+workArea.height-height,bounds.y+bounds.height-height)));
     send('size',scale);
@@ -89,16 +90,24 @@ app.whenReady().then(()=>{
   });
   ipcMain.handle('pet:today-avatar',(event,appearance)=>photoController.apply(event.sender,appearance));
   win.on('closed',()=>photoController.close());
-  for(const [event,down] of [['keydown',true],['keyup',false]])uIOhook.on(event,e=>{if(!pedalEnabled||gameWindow)return;const side=e.keycode===UiohookKey.A?'left':e.keycode===UiohookKey.L?'right':null;if(side)send('pedal',{side,down});});
-  uIOhook.on('keydown',e=>{if(e.keycode===UiohookKey.Escape&&focusActive){endFocus();send('focus-end');}});
+  const held=new Set();
+  uIOhook.on('keydown',event=>{if(!typingEnabled||held.has(event.keycode))return;held.add(event.keycode);typingMeter.hit();});
+  uIOhook.on('keyup',event=>held.delete(event.keycode));
+  function setTyping(enabled){
+    typingEnabled=false;clearInterval(typingTimer);typingTimer=null;
+    try{uIOhook.stop();}catch{}held.clear();typingMeter.reset();
+    if(enabled){try{uIOhook.start();typingEnabled=true;}catch(error){send('typing',{rate:0,enabled:false});throw new Error('键盘互动启动失败，请重新开启。');}}
+    send('typing',{rate:0,enabled:typingEnabled});
+    if(typingEnabled)typingTimer=setInterval(()=>send('typing',{...typingMeter.sample(),enabled:true}),250);
+  }
   function endFocus(){focusHelper?.stdin.write('exit\n');focusActive=false;}
   ipcMain.on('pet:focus',(_e,active)=>{focusActive=active;focusHelper?.stdin.write(active?'enter\n':'exit\n');if(!active&&impactWindow&&!impactWindow.isDestroyed())impactWindow.close();});
-  uIOhook.start();
+
   const menuController=require('./pet-menu-window.cjs').createPetMenuWindow({
     BrowserWindow,ipcMain,screen,parent:win,
-    getState:()=>({themes:options.themes||[],theme:options.theme||'none',scale:petScale,unlocks:options.unlocks||[]}),
+    getState:()=>({themes:options.themes||[],theme:options.theme||'none',scale:petScale,typingEnabled,unlocks:[]}),
     onAction:async(action,value)=>{
-      if(action==='exercise'){if(focusActive){endFocus();send('focus-end');}openGame();}
+      if(action==='typing')setTyping(!typingEnabled);
       else if(action==='custom')photoController.open();
       else if(action==='reset')await appearanceRelay.apply(null);
       else if(action==='theme'&&(options.themes||[]).some(theme=>theme.id===value))send('theme',value);
@@ -107,14 +116,15 @@ app.whenReady().then(()=>{
       else throw new Error('无效的菜单操作');
     }
   });
-  ipcMain.on('pet:menu',event=>{if(event.sender===win.webContents&&!gameWindow)menuController.open();});
+  ipcMain.on('pet:menu',event=>{if(event.sender===win.webContents)menuController.open();});
   win.on('closed',()=>menuController.close());
   ipcMain.on('pet:drag',(_e,phase)=>{
     if(phase==='start')drag={cursor:screen.getCursorScreenPoint(),bounds:win.getBounds()};
     else if(phase==='move'&&drag){const p=screen.getCursorScreenPoint();win.setPosition(drag.bounds.x+p.x-drag.cursor.x,drag.bounds.y+p.y-drag.cursor.y);}
     else if(phase==='end')drag=null;
+    updateMouseEvents();
   });
 });
 app.on('window-all-closed',()=>app.quit());
 
-app.on('will-quit',()=>{uIOhook.stop();if(focusHelper&&!focusHelper.stdin.writableEnded)focusHelper.stdin.end('exit\n');});
+app.on('will-quit',()=>{clearInterval(typingTimer);try{uIOhook.stop();}catch{}if(focusHelper&&!focusHelper.stdin.writableEnded)focusHelper.stdin.end('exit\n');});

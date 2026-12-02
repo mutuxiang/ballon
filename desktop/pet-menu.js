@@ -13,6 +13,7 @@ document.querySelectorAll('[data-panel]').forEach(button=>button.onclick=()=>{
   });resize();
 });
 api.state().then(state=>{
+  document.querySelector('#typing-label').textContent=state.typingEnabled?'关闭键盘互动':'开启键盘互动（仅统计频率）';
   const themeArt={
     fishing:{url:'../dist/break-skin-atlas-v1.png',size:'400% 400%',position:'0% 0%'},
     breathe:{url:'../dist/relax-neck-pillow-v2.png',size:'contain',position:'center'},
