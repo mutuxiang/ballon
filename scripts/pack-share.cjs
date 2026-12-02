@@ -1,0 +1,3 @@
+const {build,Platform,Arch}=require('electron-builder');
+const pkg=require('../package.json');
+build({targets:Platform.WINDOWS.createTarget('nsis',Arch.x64),publish:'never',config:{...pkg.build,directories:{output:'release-share'},extraMetadata:{distributionChannel:'standalone'},artifactName:'ballon-desktop-pet-${version}-setup-${arch}.${ext}',nsis:{oneClick:false,perMachine:false,allowToChangeInstallationDirectory:true,createDesktopShortcut:true,createStartMenuShortcut:true,shortcutName:'鼓足气',uninstallDisplayName:'鼓足气',runAfterFinish:true,deleteAppDataOnUninstall:false}}}).catch(error=>{console.error(error.message);process.exitCode=1;});

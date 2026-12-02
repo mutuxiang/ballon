@@ -28,7 +28,7 @@ app.whenReady().then(async()=>{
     }catch(error){require('electron').dialog.showErrorBox('鼓足气 · TapTap 启动校验',error.message);app.quit();return;}
   }
 
-  focusHelper=spawn('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',path.join(__dirname,'focus-window.ps1'),'-PetProcessId',String(process.pid)],{windowsHide:true,stdio:['pipe','pipe','pipe']});
+  focusHelper=spawn('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',path.join(__dirname,'focus-window.ps1').replace(/app\.asar([\\/])/,'app.asar.unpacked$1'),'-PetProcessId',String(process.pid)],{windowsHide:true,stdio:['pipe','pipe','pipe']});
   focusHelper.stdin.on('error',e=>console.error('Focus helper input:',e.message));
   focusHelper.stderr.on('data',data=>console.error(String(data)));
   let helperBuffer='';focusHelper.stdout.on('data',data=>{helperBuffer+=data;let newline;while((newline=helperBuffer.indexOf('\n'))>=0){const line=helperBuffer.slice(0,newline);helperBuffer=helperBuffer.slice(newline+1);try{const result=JSON.parse(line);if(result.type==='ink')win?.webContents.send('pet:action',{type:'ink',value:result.light});else console.log('Focus result',result);}catch{}}});
